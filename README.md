@@ -8,9 +8,9 @@ I remediated 10 failed DISA STIG findings on a Windows 11 virtual machine using 
 
 | Item | Detail |
 | --- | --- |
-| System | vm-81812-10Stigs-SEJ (10.0.0.14), Azure lab VM |
+| System | Windows 11 Azure lab VM (10.0.0.14) |
 | Benchmark | DISA Microsoft Windows 11 STIG v2r11 |
-| Scanner | Tenable Vulnerability Management, scan STIGS-Implementation-SEJ |
+| Scanner | Tenable Vulnerability Management, scan STIGS-Implementation |
 | Baseline scan | December 29, 2026, 7:47 AM ET |
 | Verification scan | December 29, 2026, 7:27 PM ET |
 
@@ -54,6 +54,12 @@ function Set-Stig {
 $lsa = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'
 ```
 
+## Verification output
+
+After the rescan, I read the settings back on the VM in PowerShell. This one screenshot covers all 10 fixes.
+
+![Verification output for all 10 fixes](screenshots/verification-output.png)
+
 ## 1. WN11-CC-000315: Always install with elevated privileges
 
 **Severity:** CAT I (V-253411)
@@ -71,7 +77,6 @@ Set-Stig 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Installer' 'AlwaysInstallEle
 **Evidence:**
 
 ![CC-000315 before](screenshots/CC-000315-before.png)
-![CC-000315 command output](screenshots/CC-000315-command.png)
 ![CC-000315 after](screenshots/CC-000315-after.png)
 
 **Rollback:** Restore the previous value, or remove it if it did not exist before.
@@ -93,7 +98,6 @@ Set-Stig $lsa 'LmCompatibilityLevel' 5
 **Evidence:**
 
 ![SO-000205 before](screenshots/SO-000205-before.png)
-![SO-000205 command output](screenshots/SO-000205-command.png)
 ![SO-000205 after](screenshots/SO-000205-after.png)
 
 **Rollback:** Restore the previous value or remove it. Older devices that only support NTLMv1 would need checking first in production.
@@ -115,7 +119,6 @@ Set-Stig $lsa 'RestrictAnonymous' 1
 **Evidence:**
 
 ![SO-000150 before](screenshots/SO-000150-before.png)
-![SO-000150 command output](screenshots/SO-000150-command.png)
 ![SO-000150 after](screenshots/SO-000150-after.png)
 
 **Rollback:** Restore the previous value.
@@ -137,7 +140,6 @@ Set-Stig 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'No
 **Evidence:**
 
 ![CC-000190 before](screenshots/CC-000190-before.png)
-![CC-000190 command output](screenshots/CC-000190-command.png)
 ![CC-000190 after](screenshots/CC-000190-after.png)
 
 **Rollback:** Restore the previous value, or remove it if it did not exist before.
@@ -159,7 +161,6 @@ Set-Stig 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service' 'AllowBasic' 
 **Evidence:**
 
 ![CC-000345 before](screenshots/CC-000345-before.png)
-![CC-000345 command output](screenshots/CC-000345-command.png)
 ![CC-000345 after](screenshots/CC-000345-after.png)
 
 **Rollback:** Restore the previous value or remove it. Check for management tools that rely on Basic authentication.
@@ -181,7 +182,6 @@ Set-Stig 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\Wdigest' 'Use
 **Evidence:**
 
 ![CC-000038 before](screenshots/CC-000038-before.png)
-![CC-000038 command output](screenshots/CC-000038-command.png)
 ![CC-000038 after](screenshots/CC-000038-after.png)
 
 **Rollback:** Restore the previous value, or remove it if it did not exist before.
@@ -203,7 +203,6 @@ Set-Stig 'HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters' 'Requ
 **Evidence:**
 
 ![SO-000120 before](screenshots/SO-000120-before.png)
-![SO-000120 command output](screenshots/SO-000120-command.png)
 ![SO-000120 after](screenshots/SO-000120-after.png)
 
 **Rollback:** Restore the previous value. Clients that cannot sign would be refused while the fix is in place.
@@ -225,7 +224,6 @@ net accounts /lockoutthreshold:3 /lockoutwindow:15 /lockoutduration:15
 **Evidence:**
 
 ![AC-000010 before](screenshots/AC-000010-before.png)
-![AC-000010 command output](screenshots/AC-000010-command.png)
 ![AC-000010 after](screenshots/AC-000010-after.png)
 
 **Rollback:** Reapply the previous threshold, window and duration with net accounts. On an exposed system, attackers can trigger lockouts, so restrict remote access first.
@@ -247,7 +245,6 @@ Set-Stig 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLoggin
 **Evidence:**
 
 ![CC-000326 before](screenshots/CC-000326-before.png)
-![CC-000326 command output](screenshots/CC-000326-command.png)
 ![CC-000326 after](screenshots/CC-000326-after.png)
 
 **Rollback:** Restore the previous value, or remove it if it did not exist before.
@@ -270,7 +267,6 @@ auditpol /set /subcategory:"Process Creation" /success:enable
 **Evidence:**
 
 ![AU-000050 before](screenshots/AU-000050-before.png)
-![AU-000050 command output](screenshots/AU-000050-command.png)
 ![AU-000050 after](screenshots/AU-000050-after.png)
 
 **Rollback:** Restore the previous registry value and, if auditing was off before, run auditpol with /success:disable.
